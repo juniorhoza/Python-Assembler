@@ -89,12 +89,12 @@ def _resolve_data_operand(
 ) -> tuple[str | None, Pass2Issue | None]:
     indexed = parse_literal_indexed_symbol(operand)
     if indexed is None:
-        data_entry = data_table.get(operand.upper())
+        data_entry = data_table.get(operand)
         if data_entry is None:
             return None, Pass2Issue(
                 code="E030",
                 line=0,
-                message=f"undefined variable '{operand.upper()}' - addr {missing_operand} used.",
+                message=f"undefined variable '{operand}' - addr {missing_operand} used.",
             )
         return _zero_pad(int(data_entry.address), operand_width), None
 
@@ -110,13 +110,13 @@ def _resolve_data_operand(
         return None, Pass2Issue(
             code="E030",
             line=0,
-            message=f"indexed operand '{operand.upper()}' refers to non-block symbol '{base_name}' - addr {missing_operand} used.",
+            message=f"indexed operand '{operand}' refers to non-block symbol '{base_name}' - addr {missing_operand} used.",
         )
     if element_index >= data_entry.size:
         return None, Pass2Issue(
             code="E030",
             line=0,
-            message=f"indexed operand '{operand.upper()}' exceeds block '{base_name}' size {data_entry.size} - addr {missing_operand} used.",
+            message=f"indexed operand '{operand}' exceeds block '{base_name}' size {data_entry.size} - addr {missing_operand} used.",
         )
     return _zero_pad(int(data_entry.address) + element_index, operand_width), None
 
@@ -236,7 +236,7 @@ def run_pass2(
                 )
                 machine_word = opcode + missing_operand
             else:
-                label_name = operands[0].upper()
+                label_name = operands[0]
                 label_entry = label_table.get(label_name)
                 if label_entry is None:
                     result.errors.append(

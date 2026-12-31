@@ -159,7 +159,7 @@ def _build_data_line_map(
         if not st.operands:
             continue
 
-        symbol_name = st.operands[0].upper()
+        symbol_name = st.operands[0]
         entry = pass1_result.data_table.get(symbol_name)
         if entry is None:
             continue
