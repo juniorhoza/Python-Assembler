@@ -54,10 +54,10 @@ class OpcodeTable:
     by_numeric: dict[str, OpcodeEntry] = field(default_factory=dict)
 
     def lookup(self, mnemonic: str) -> Optional[OpcodeEntry]:
-        return self.by_mnemonic.get(mnemonic)
+        return self.by_mnemonic.get(mnemonic.upper())
 
     def is_valid(self, mnemonic: str) -> bool:
-        return mnemonic in self.by_mnemonic
+        return mnemonic.upper() in self.by_mnemonic
 
 
 # -----------------------------------------------------------------------

@@ -227,7 +227,7 @@ def test_edge_009():
     )
     reads = [s for s in stmts if s.mnemonic == "READ"]
     assert len(reads) == 1, f"Expected one READ, got {len(reads)}"
-    assert reads[0].operands == ["NUM"], f"Expected operand NUM, got {reads[0].operands}"
+    assert reads[0].operands == ["num"], f"Expected operand num (case preserved), got {reads[0].operands}"
 
 run("EDGE-009", "Inline comment on instruction line ignored correctly", test_edge_009)
 

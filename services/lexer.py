@@ -51,7 +51,7 @@ def _classify_identifier(
     prev_type: Optional[str],
     opcode_mnemonics: set[str],
 ) -> str:
-    if raw in opcode_mnemonics:
+    if raw.upper() in opcode_mnemonics:
         return "MNEMONIC"
     if index == 0 and prev_type is None:
         return "OPERAND"
@@ -120,7 +120,7 @@ def tokenize_line(
             elif part_raw == "=":
                 token = Token("ASSIGN", part_raw, line_number, part_col)
             elif _DIRECTIVE_RE.match(part_raw):
-                token = Token("DIRECTIVE", part_raw, line_number, part_col)
+                token = Token("DIRECTIVE", part_raw.upper(), line_number, part_col)
             elif _LABEL_DEF_RE.match(part_raw):
                 token = Token("LABEL_DEF", part_raw[:-1], line_number, part_col)
             elif _IMMEDIATE_RE.match(part_raw):
@@ -131,6 +131,8 @@ def tokenize_line(
                 token = Token("OPERAND", part_raw, line_number, part_col)
             elif _IDENT_RE.match(part_raw):
                 token_type = _classify_identifier(part_raw, split_index, prev_type, opcode_mnemonics)
+                # Keep the raw spelling; the parser uppercases mnemonics (case-insensitive)
+                # while user symbols stay case-sensitive.
                 token = Token(token_type, part_raw, line_number, part_col)
             else:
                 raise LexicalError(line_number, part_col, part_raw)

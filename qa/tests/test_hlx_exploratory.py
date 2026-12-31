@@ -33,19 +33,18 @@ run("EXPLORE-003", "BRANCH to itself — valid infinite loop encodes as 1000",
         (".hlx matches expected output", expect_hlx(["02","1000","9900","01","0000"])),
     ])
 
-run("EXPLORE-004", "Case insensitive variables — X and x treated as duplicate",
+run("EXPLORE-004", "Case-sensitive variables — X and x are two distinct variables",
     "exploratory/explore_case_duplicate.hal", [
-        ("Exits with non-zero code", expect_error),
-        ("ERROR E007 duplicate variable", lambda c,o,f: "e007" in o.lower()),
-        ("Variable X mentioned", lambda c,o,f: "'x'" in o.lower()),
-        ("No .hlx produced", expect_no_hlx),
+        ("Exits with code 0", lambda c,o,f: c == 0),
+        ("No duplicate-variable error", lambda c,o,f: "e007" not in o.lower()),
+        (".hlx has both values (X=5, x=3)", expect_hlx(["01","9900","02","0005","0003"])),
     ])
 
-run("EXPLORE-005", "Empty program — no instructions between .BEGIN and .END",
+run("EXPLORE-005", "Empty program — no HALT between .BEGIN and .END is an error",
     "exploratory/explore_empty_program.hal", [
-        ("Exits with code 0", lambda c,o,f: c == 0),
-        ("Assembler execution OK", lambda c,o,f: "assembler execution ok" in o.lower()),
-        (".hlx matches expected output", expect_hlx(["00","01","0000"])),
+        ("Exits with non-zero code", expect_error),
+        ("ERROR E004 missing HALT", lambda c,o,f: "e004" in o.lower() and "halt" in o.lower()),
+        ("No .hlx produced", expect_no_hlx),
     ])
 
 run("EXPLORE-006", "LOADA on undefined variable — ERROR E030 caught",

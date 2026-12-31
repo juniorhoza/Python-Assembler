@@ -1,0 +1,158 @@
+# -----------------------------------------------------------------
+# progl5_3digit_test.hal -- test program for the 3-digit address mode
+#
+# Run:   python3 HASM_CLI.py --progl 5 progl5_3digit_test.hal
+#   -> assembles; every instruction word is 5 digits:
+#      [opcode 2 digits][operand 3 digits], addresses 000-999
+#
+# Run:   python3 HASM_CLI.py progl5_3digit_test.hal      (default --progl 4)
+#   -> must FAIL with E031: the program has more than 100 instructions,
+#      so instruction addresses no longer fit in 2 digits.
+#
+# What it checks with --progl 5:
+#   - forward BRANCH to a label past address 099       (MAIN)
+#   - backward BRT to a label past address 099         (LOOP)
+#   - BSUB to a subroutine past address 099, after HALT (SHOW)
+#   - immediates at the 3-digit limits: =999 and =-99
+#   - data operands padded to 3 digits (e.g. READ n -> 01000)
+#   - block instructions (LOADA / SHBASE / iLOAD)
+#
+# Program: read n, compute sum = n + (n-1) + ... + 1, print it.
+# -----------------------------------------------------------------
+        .ALLOC  6
+n       .DATA
+sum     .DATA   =0
+zero    .DATA   =0
+ARR     .BLOCK  =1,=2,=3
+
+        .BEGIN
+        READ    n           # 000 -> 01000
+        CLEAR               # 001 -> 13000
+        STORE   sum         # 002 -> 04001
+        SETI    =999        # 003 -> 24999  largest positive 3-digit immediate
+        SETI    =-99        # 004 -> 24-99  largest negative immediate
+        BRANCH  MAIN        # 005 -> 10106  forward jump past address 099
+
+        # ---- padding: 100 NOOPs (addresses 006-105) push the main code
+        # ---- past address 099 so every label needs 3 digits
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+        NOOP
+
+MAIN:   CLEAR               # 106 -> 13000
+        STORE   sum         # 107 -> 04001
+LOOP:   LOAD    sum         # 108 -> 03001
+        ADD     n           # 109 -> 05000
+        STORE   sum         # 110 -> 04001
+        LOAD    n           # 111 -> 03000
+        DECR                # 112 -> 17000
+        STORE   n           # 113 -> 04000
+        CGT     zero        # 114 -> 23002  is n > 0 ?
+        BRT     LOOP        # 115 -> 11108  backward jump to address 108
+        BSUB    SHOW        # 116 -> 32118  call subroutine past address 099
+        HALT                # 117 -> 99000  main program ends here
+
+# ---- subroutine after HALT: only runs when called by BSUB
+SHOW:   LOADA   ARR         # 118 -> 35003
+        SHBASE              # 119 -> 54000
+        iLOAD               # 120 -> 39000
+        WRITE   sum         # 121 -> 02001
+        RET                 # 122 -> 33000
+        .END

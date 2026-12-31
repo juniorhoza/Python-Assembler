@@ -39,7 +39,7 @@ pv_y  .DATA  =2
       .BEGIN
       #  main
               # cin>>num1>>num2>>num3>>num4;
-		READ  Num1
+		READ  num1
 		READ  num2
 		READ  num3
 		READ  num4

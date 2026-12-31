@@ -75,7 +75,7 @@ def _validate_identifier(tok: Token, what: str) -> None:
 def _validate_symbol_name(tok: Token, what: str) -> None:
     _validate_identifier(tok, what)
     # Prevent variables/blocks from shadowing instruction mnemonics.
-    symbol = tok.value
+    symbol = tok.value.upper()
     if (
         symbol in NO_OPERAND_MNEMONICS
         or symbol in BRANCH_MNEMONICS
@@ -130,7 +130,7 @@ def _normalize_operands(tokens: list[Token]) -> list[str]:
 
 def _parse_directive_statement(line_number: int, label: str | None, tokens: list[Token]) -> Statement:
     mnemonic_tok = tokens[0]
-    mnemonic = mnemonic_tok.value
+    mnemonic = mnemonic_tok.value.upper()
     operands = tokens[1:]
 
     if mnemonic not in _DIRECTIVES:
@@ -218,7 +218,7 @@ def _parse_instruction_statement(line_number: int, label: str | None, tokens: li
         line_number=line_number,
         label=label,
         kind="INSTRUCTION",
-        mnemonic=mnemonic_tok.value,
+        mnemonic=mnemonic_tok.value.upper(),
         operands=_normalize_operands(operands),
     )
 
@@ -411,24 +411,39 @@ def check_program_structure(statements: list[Statement]) -> StructureCheckResult
             )
         )
 
-    executable_before_end = [
-        st for st in statements
-        if st.line_number < end_line and st.kind == "INSTRUCTION"
-    ]
-    if executable_before_end:
-        halts = [st for st in executable_before_end if st.mnemonic == "HALT"]
-        if not halts:
+    # Instructions are only legal in the code section (.BEGIN ... .END).
+    for st in statements:
+        if st.kind == "INSTRUCTION" and st.line_number < begin_line:
             result.errors.append(
                 StructureIssue(
                     code="E004",
                     message=(
-                        "Program must contain a HALT instruction between .BEGIN and .END. "
-                        "HALT terminates main execution; subroutine code may appear after HALT."
+                        f"Instruction '{st.mnemonic}' at line {st.line_number} appears before "
+                        f".BEGIN (line {begin_line}). Instructions must be between .BEGIN and .END."
                     ),
-                    line=end_line,
+                    line=st.line_number,
                     is_fatal=True,
                 )
             )
+
+    # Every program needs at least one HALT inside the code section, even an
+    # empty one. HALT may appear anywhere there (subroutines can follow it).
+    code_section = [
+        st for st in statements
+        if st.kind == "INSTRUCTION" and begin_line < st.line_number < end_line
+    ]
+    if not any(st.mnemonic == "HALT" for st in code_section):
+        result.errors.append(
+            StructureIssue(
+                code="E004",
+                message=(
+                    "Program must contain a HALT instruction between .BEGIN and .END. "
+                    "HALT terminates main execution; subroutine code may appear after HALT."
+                ),
+                line=end_line,
+                is_fatal=True,
+            )
+        )
 
     if alloc_line is not None:
         if data_lines and alloc_line > data_lines[0]:
@@ -524,7 +539,7 @@ def check_program_structure(statements: list[Statement]) -> StructureCheckResult
         if st.line_number <= begin_line or st.line_number >= end_line:
             continue
 
-        mnemonic = st.mnemonic
+        mnemonic = st.mnemonic.upper()
         operands = st.operands
 
         if mnemonic in NO_OPERAND_MNEMONICS:

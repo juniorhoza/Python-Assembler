@@ -74,7 +74,7 @@ def _scan_directives(source_lines: list[str]) -> dict[str, DirectiveLocation]:
         text = raw.split("#")[0].strip()
         if not text:
             continue
-        first_token = text.split()[0]
+        first_token = text.split()[0].upper()
         if first_token in locations:
             locations[first_token].line_numbers.append(lineno)
     return locations

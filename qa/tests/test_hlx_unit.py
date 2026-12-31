@@ -131,7 +131,7 @@ def test_lex_006():
     """Dynamic indexed operand token recognized"""
     tokens = tokenize_line("LOAD ARR[i]", 1, opcode_mnemonics=OPCODES)
     values = [t.value for t in tokens]
-    assert "ARR[I]" in values, f"Expected ARR[I] operand token, got {values}"
+    assert "ARR[i]" in values, f"Expected ARR[i] operand token (case preserved), got {values}"
 
 run("LEX-006", "Dynamic indexed operand ARR[i] tokenized", test_lex_006)
 
@@ -281,7 +281,7 @@ def test_par_007():
     stmts = make_statements("        .ALLOC 1\nx .DATA =5\n        .BEGIN\nLOAD x\nHALT\n        .END")
     loads = [s for s in stmts if s.kind == "INSTRUCTION" and s.mnemonic == "LOAD"]
     assert len(loads) == 1, f"Expected one LOAD, got {len(loads)}"
-    assert loads[0].operands == ["X"], f"Expected operand X, got {loads[0].operands}"
+    assert loads[0].operands == ["x"], f"Expected operand x (case preserved), got {loads[0].operands}"
 
 run("PAR-007", "LOAD x parsed with correct operand", test_par_007)
 
