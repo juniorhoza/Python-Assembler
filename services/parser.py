@@ -34,8 +34,8 @@ class ParserError(Exception):
         return f"{self.message} at column {self.column}"
 
 
-_IDENT_RE = re.compile(r"^[A-Z_][A-Z0-9_]*$")
-_INDEXED_IDENT_RE = re.compile(r"^([A-Z_][A-Z0-9_]*)\[(\d+|[A-Z_][A-Z0-9_]*)\]$")
+_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_INDEXED_IDENT_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\[(\d+|[A-Za-z_][A-Za-z0-9_]*)\]$")
 _DIRECTIVES = {".ALLOC", ".DATA", ".BLOCK", ".BEGIN", ".END"}
 
 # ISA operand groups from design document section 3.4.1
@@ -75,7 +75,7 @@ def _validate_identifier(tok: Token, what: str) -> None:
 def _validate_symbol_name(tok: Token, what: str) -> None:
     _validate_identifier(tok, what)
     # Prevent variables/blocks from shadowing instruction mnemonics.
-    symbol = tok.value.upper()
+    symbol = tok.value
     if (
         symbol in NO_OPERAND_MNEMONICS
         or symbol in BRANCH_MNEMONICS
@@ -88,7 +88,7 @@ def _validate_symbol_name(tok: Token, what: str) -> None:
 
 
 def parse_indexed_symbol(value: str) -> tuple[str, str] | None:
-    match = _INDEXED_IDENT_RE.match(value.upper())
+    match = _INDEXED_IDENT_RE.match(value)
     if match is None:
         return None
     return match.group(1), match.group(2)
@@ -130,7 +130,7 @@ def _normalize_operands(tokens: list[Token]) -> list[str]:
 
 def _parse_directive_statement(line_number: int, label: str | None, tokens: list[Token]) -> Statement:
     mnemonic_tok = tokens[0]
-    mnemonic = mnemonic_tok.value.upper()
+    mnemonic = mnemonic_tok.value
     operands = tokens[1:]
 
     if mnemonic not in _DIRECTIVES:
@@ -218,7 +218,7 @@ def _parse_instruction_statement(line_number: int, label: str | None, tokens: li
         line_number=line_number,
         label=label,
         kind="INSTRUCTION",
-        mnemonic=mnemonic_tok.value.upper(),
+        mnemonic=mnemonic_tok.value,
         operands=_normalize_operands(operands),
     )
 
@@ -524,7 +524,7 @@ def check_program_structure(statements: list[Statement]) -> StructureCheckResult
         if st.line_number <= begin_line or st.line_number >= end_line:
             continue
 
-        mnemonic = st.mnemonic.upper()
+        mnemonic = st.mnemonic
         operands = st.operands
 
         if mnemonic in NO_OPERAND_MNEMONICS:

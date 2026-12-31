@@ -148,7 +148,7 @@ def _build_data_table(
                 )
                 continue
 
-            var_name = st.operands[0].upper()
+            var_name = st.operands[0]
             indexed_target = parse_literal_indexed_symbol(var_name)
 
             if indexed_target is not None:
@@ -242,7 +242,7 @@ def _build_data_table(
                 )
                 continue
 
-            block_name = st.operands[0].upper()
+            block_name = st.operands[0]
             init_values: list[str] = []
 
             if is_non_negative_integer(st.operands[1]):
@@ -391,7 +391,7 @@ def _build_label_table(
             break
 
         if st.label is not None:
-            label_name = st.label.upper()
+            label_name = st.label
             if label_name in label_table:
                 first_line = label_table[label_name].line_number
                 errors.append(

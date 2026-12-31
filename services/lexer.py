@@ -51,8 +51,7 @@ def _classify_identifier(
     prev_type: Optional[str],
     opcode_mnemonics: set[str],
 ) -> str:
-    upper = raw.upper()
-    if upper in opcode_mnemonics:
+    if raw in opcode_mnemonics:
         return "MNEMONIC"
     if index == 0 and prev_type is None:
         return "OPERAND"
@@ -121,18 +120,18 @@ def tokenize_line(
             elif part_raw == "=":
                 token = Token("ASSIGN", part_raw, line_number, part_col)
             elif _DIRECTIVE_RE.match(part_raw):
-                token = Token("DIRECTIVE", part_raw.upper(), line_number, part_col)
+                token = Token("DIRECTIVE", part_raw, line_number, part_col)
             elif _LABEL_DEF_RE.match(part_raw):
-                token = Token("LABEL_DEF", part_raw[:-1].upper(), line_number, part_col)
+                token = Token("LABEL_DEF", part_raw[:-1], line_number, part_col)
             elif _IMMEDIATE_RE.match(part_raw):
                 token = Token("IMMEDIATE", part_raw, line_number, part_col)
             elif _NUMBER_RE.match(part_raw):
                 token = Token("NUMBER", part_raw, line_number, part_col)
             elif _INDEXED_IDENT_RE.match(part_raw):
-                token = Token("OPERAND", part_raw.upper(), line_number, part_col)
+                token = Token("OPERAND", part_raw, line_number, part_col)
             elif _IDENT_RE.match(part_raw):
                 token_type = _classify_identifier(part_raw, split_index, prev_type, opcode_mnemonics)
-                token = Token(token_type, part_raw.upper(), line_number, part_col)
+                token = Token(token_type, part_raw, line_number, part_col)
             else:
                 raise LexicalError(line_number, part_col, part_raw)
 
